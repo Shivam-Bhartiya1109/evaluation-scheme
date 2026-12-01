@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scheme of Evaluation Studio</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.4.2/mammoth.browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/docx@7.8.2/build/index.js"></script>
+<style>
+:root{--bg:#f5f6fb;--card:#fff;--ink:#1b1f3b;--mut:#6b7090;--line:#e3e6f2;--a:#5b4bff;--b:#00b8d9;--ok:#12a87b;--bad:#e5484d;--glow:rgba(91,75,255,.18);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0f1e;--card:#171a31;--ink:#eceefb;--mut:#9aa0c7;--line:#2a2e4d;--glow:rgba(120,110,255,.25);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d0f1e;--card:#171a31;--ink:#eceefb;--mut:#9aa0c7;--line:#2a2e4d;--glow:rgba(120,110,255,.25);color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,"Segoe UI",system-ui,sans-serif;min-height:100vh}
+.hero{background:linear-gradient(120deg,#3b2bd9,#5b4bff 45%,#00b8d9);color:#fff;padding:34px 20px 70px;position:relative;overflow:hidden}
+.hero:before,.hero:after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.12)}
+.hero:before{width:300px;height:300px;right:-80px;top:-120px}.hero:after{width:180px;height:180px;left:-50px;bottom:-90px}
+.wrap{max-width:1080px;margin:0 auto;position:relative}
+.hero h1{margin:0 0 6px;font-size:clamp(24px,4vw,36px);letter-spacing:-.5px}.hero p{margin:0;opacity:.9;max-width:640px}
+.steps{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.st{display:flex;align-items:center;gap:8px;padding:6px 14px;border-radius:99px;background:rgba(255,255,255,.16);font-size:13px;font-weight:600}
+.st i{font-style:normal;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.3);display:grid;place-items:center;font-size:12px}
+.st.on{background:#fff;color:#3b2bd9}.st.on i{background:#3b2bd9;color:#fff}
+main{max-width:1080px;margin:-44px auto 40px;padding:0 16px;position:relative}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 10px 40px var(--glow);margin-bottom:18px}
+.drop{border:2px dashed var(--a);border-radius:16px;padding:38px 16px;text-align:center;cursor:pointer;transition:.2s;background:linear-gradient(180deg,transparent,var(--glow))}
+.drop:hover,.drop.over{transform:translateY(-2px);background:var(--glow)}
+.drop .ic{font-size:44px}.drop b{font-size:18px}.drop small{display:block;color:var(--mut);margin-top:4px}
+.files{display:grid;gap:8px;margin-top:16px}
+.f{display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;animation:in .3s}
+.f .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.f small{color:var(--mut)}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px}.sp{flex:1}
+button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:10px 18px;cursor:pointer;transition:.15s}
+.pri{background:linear-gradient(120deg,var(--a),var(--b));color:#fff;box-shadow:0 6px 18px var(--glow)}.pri:hover{transform:translateY(-1px)}
+.sec{background:transparent;border:1px solid var(--line);color:var(--ink)}.sec:hover{border-color:var(--a)}
+.dng{background:transparent;border:1px solid var(--bad);color:var(--bad)}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.x{background:none;color:var(--bad);padding:4px 8px}
+textarea.g{width:100%;margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);color:var(--ink);font:inherit;min-height:64px;resize:vertical}
+.pill{font-size:12px;padding:3px 10px;border-radius:99px;background:var(--glow);color:var(--a);font-weight:700}
+.pill.ok{background:rgba(18,168,123,.15);color:var(--ok)}.pill.bad{background:rgba(229,72,77,.15);color:var(--bad)}
+.spin{width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--a);border-radius:50%;display:inline-block;animation:r .8s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes r{to{transform:rotate(360deg)}}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
+.tab{white-space:nowrap;background:var(--card);border:1px solid var(--line);color:var(--ink);padding:8px 14px}.tab.on{background:var(--a);color:#fff;border-color:var(--a)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:640px}
+th{background:var(--glow);text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.5px;padding:9px 10px;color:var(--a)}
+td{padding:10px;border-top:1px solid var(--line);vertical-align:top}td.no{font-weight:700;width:56px}td.mk{font-weight:800;width:70px;text-align:center;color:var(--a)}
+[contenteditable]{outline:0;border-radius:6px;padding:2px 4px}[contenteditable]:focus{background:var(--glow)}
+.ans{color:var(--mut);font-size:13.5px;margin-bottom:6px}
+.pt{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;margin:3px 0}.pt span{flex:1}
+.pt input{width:58px;border:1px solid var(--line);border-radius:8px;padding:2px 6px;background:var(--bg);color:var(--ink);font:inherit}
+.pt:before{content:"✓";color:var(--ok);font-weight:800}
+.ins{color:var(--mut);font-style:italic;margin:0 0 10px}
+.tot td{font-weight:800;background:var(--glow);text-align:right}
+a.v{font-size:12px;color:var(--b);text-decoration:none}
+.note{color:var(--mut);font-size:13px}
+.err{color:var(--bad);font-size:13px}
+</style>
+</head>
+<body>
+<div class="hero"><div class="wrap">
+<h1>📝 Scheme of Evaluation Studio</h1>
+<p>Upload your end-semester question papers and get a marks-wise scheme of evaluation that follows each paper’s own format, ready to download as Word.</p>
+<div class="steps" id="steps"></div>
+</div></div>
+<main id="app"></main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MIN=1;
+let CODE='';try{CODE=localStorage.getItem('ac')||''}catch(e){}
+let S={step:1,files:[],papers:[],active:0,guide:'',cancel:false,resetArm:false,msg:''};
+const num=v=>{const n=parseFloat(v);return isNaN(n)?0:n};
+
+/* ---------- reading files ---------- */
+async function extract(file){
+  const ext=file.name.split('.').pop().toLowerCase(),buf=await file.arrayBuffer();
+  if(ext==='pdf'){
+    pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    const pdf=await pdfjsLib.getDocument({data:buf}).promise;let out='';
+    for(let i=1;i<=pdf.numPages;i++){const c=await(await pdf.getPage(i)).getTextContent();let y=null;
+      for(const it of c.items){const yy=it.transform[5];if(y!==null&&Math.abs(yy-y)>3)out+='\n';out+=it.str+' ';y=yy}
+      out+='\n\n'}
+    return out;
+  }
+  if(ext==='docx')return(await mammoth.extractRawText({arrayBuffer:buf})).value;
+  return new TextDecoder().decode(buf);
+}
+
+/* ---------- AI generation ---------- */
+const PROMPT=`You are a senior university examiner preparing the official SCHEME OF EVALUATION (answer key with marks distribution) for the question paper text below.
+Return ONLY valid JSON, no markdown, in this shape:
+{"university":"","course":"","code":"","semester":"","duration":"","maxMarks":0,"sections":[{"name":"Section A","instructions":"","questions":[{"no":"1","text":"question text, shortened if long","marks":2,"answer":"model answer / key content in 2-6 sentences, with formulae, steps or examples where relevant","scheme":[{"point":"what earns marks","marks":1}]}]}]}
+Rules: 1) Mirror the paper EXACTLY: same section names, instructions, question numbers, sub-parts like 1(a), 2(b), OR-choices, and marks. 2) For every question the scheme marks must add up to that question’s marks (use half-marks when needed). 3) For MCQs give the correct option as the answer with 1 scheme line. 4) For numericals split marks by formula, substitution, calculation and final answer. 5) For theory split marks by definition, explanation, example/diagram and conclusion. 6) Use accurate, standard textbook content. If marks are not printed, infer sensibly from the section instructions. 7) Never invent questions that are not in the paper.
+`;
+function chunks(t){
+  t=t.slice(0,60000);
+  const parts=t.split(/\n(?=\s*(?:section|part)\s*[-:]?\s*[A-Z0-9IVX]+\b)/i).filter(x=>x.trim());
+  if(parts.length<2)return[t.slice(0,14000)];
+  const out=[];let acc='';
+  for(const x of parts){acc+=(acc?'\n':'')+x;if(acc.length>=400){out.push(acc.slice(0,14000));acc=''}}
+  if(acc){if(out.length)out[out.length-1]+='\n'+acc;else out.push(acc)}
+  return out;
+}
+async function generate(p,sample,guide){
+  const cs=chunks(p.text),d={university:'',course:'',code:'',semester:'',duration:'',maxMarks:0,sections:[]};
+  for(let i=0;i<cs.length;i++){
+    const r=await sample.json(PROMPT+(cs.length>1?'\nThis text is PART '+(i+1)+' of '+cs.length+' of the paper. Return only the sections and questions that appear in it; leave general details empty if they are not in this part.\n':'')+(guide?'\nExtra guidance from the paper setter: '+guide+'\n':'')+'\nQUESTION PAPER ('+p.name+'):\n'+cs[i],{modelTier:'default'});
+    const x=typeof r==='string'?JSON.parse(r):r;
+    ['university','course','code','semester','duration'].forEach(k=>{if(!d[k]&&x[k])d[k]=x[k]});
+    if(!d.maxMarks&&num(x.maxMarks))d.maxMarks=num(x.maxMarks);
+    d.sections.push(...(x.sections||[]));
+  }
+  d.sections=d.sections.map((s,i)=>({name:s.name||'Section '+(i+1),instructions:s.instructions||'',questions:(s.questions||[]).map(q=>{
+    const sc=(q.scheme||[]).map(x=>({point:x.point||'',marks:num(x.marks)}));
+    const m=sc.length?sc.reduce((a,x)=>a+x.marks,0):num(q.marks);
+    return{no:String(q.no??''),text:q.text||'',answer:q.answer||'',scheme:sc,marks:m}})}));
+  return d;
+}
+async function apiJson(prompt){
+  const r=await fetch('/.netlify/functions/generate',{method:'POST',headers:{'content-type':'application/json','x-access-code':CODE},body:JSON.stringify({prompt})});
+  const j=await r.json().catch(()=>({}));
+  if(r.status===404)throw new Error('The scheme service is not deployed. Deploy the whole folder, including netlify/functions.');
+  if(!r.ok)throw new Error(j.error||('Server error '+r.status));
+  const t=j.text||'';
+  const a=t.indexOf('{'),b=t.lastIndexOf('}');
+  if(a<0||b<0)throw new Error('The AI reply was not in the expected format. Please retry.');
+  return JSON.parse(t.slice(a,b+1));
+}
+async function getEngine(){
+  try{if(window.claude){const s=await claude.use('sample');if(s)return s}}catch(e){}
+  return{json:apiJson};
+}
+/* ---------- flow ---------- */
+async function start(){
+  const sample=await getEngine();
+  S.msg='';
+  if(!sample){S.msg='Please paste your Anthropic API key in the AI settings box above, then click Generate again.';return render()}
+  S.step=2;S.cancel=false;
+  S.papers=S.files.map(f=>({name:f.name,file:f,status:'queued',text:'',data:null,err:''}));
+  render();
+  const run=async p=>{
+    if(S.cancel)return;
+    try{p.status='reading';render();p.text=await extract(p.file);
+      if(p.text.trim().length<40)throw new Error('Little or no text found (scanned image PDF?). Upload a text PDF or DOCX.');
+      p.status='generating';render();p.data=await generate(p,sample,S.guide);p.status='done'}
+    catch(e){p.status='failed';p.err=e.message||e.code||'Failed'}
+    render();
+  };
+  await run(S.papers[0]);
+  const q=S.papers.slice(1);
+  await Promise.all([0,1].map(async()=>{while(q.length&&!S.cancel)await run(q.shift())}));
+  if(!S.cancel&&S.papers.some(p=>p.status==='done')){S.step=3;S.active=Math.max(0,S.papers.findIndex(p=>p.status==='done'));render()}
+}
+async function retry(i){
+  const sample=await getEngine();const p=S.papers[i];
+  try{p.status='generating';p.err='';render();if(!p.text)p.text=await extract(p.file);p.data=await generate(p,sample,S.guide);p.status='done'}
+  catch(e){p.status='failed';p.err=e.message||e.code||'Failed'}render();
+}
+function reset(){S={step:1,files:[],papers:[],active:0,guide:'',cancel:false,resetArm:false,msg:''};render()}
+function back(){S.cancel=true;S.step=S.step===3?1:1;S.resetArm=false;render()}
+function addFiles(list){
+  for(const f of list){if(!/\.(pdf|docx|txt)$/i.test(f.name))continue;if(!S.files.some(x=>x.name===f.name&&x.size===f.size))S.files.push(f)}
+  render();
+}
+
+/* ---------- docx ---------- */
+function paperTotal(d){return d.sections.reduce((a,s)=>a+s.questions.reduce((b,q)=>b+q.marks,0),0)}
+function buildDocx(list){
+  const D=docx,W=[900,2700,4560,1200];
+  const P=(t,o={})=>new D.Paragraph({alignment:o.al,spacing:{after:o.after??60},children:[new D.TextRun({text:String(t),bold:o.b,italics:o.i,size:o.sz||21,font:'Calibri',color:o.c})]});
+  const C=(ch,w,o={})=>new D.TableCell({width:{size:w,type:D.WidthType.DXA},children:ch,verticalAlign:D.VerticalAlign.TOP,margins:{top:60,bottom:60,left:100,right:100},shading:o.fill?{type:D.ShadingType.CLEAR,fill:o.fill,color:'auto'}:undefined});
+  const secs=list.map(p=>{
+    const d=p.data,k=[];
+    k.push(P('SCHEME OF EVALUATION',{al:D.AlignmentType.CENTER,b:true,sz:32,c:'3B2BD9',after:80}));
+    if(d.university)k.push(P(d.university,{al:D.AlignmentType.CENTER,b:true,sz:26}));
+    k.push(P([d.course,d.code&&'('+d.code+')'].filter(Boolean).join(' '),{al:D.AlignmentType.CENTER,b:true,sz:24}));
+    k.push(P([d.semester,d.duration&&'Duration: '+d.duration,'Maximum Marks: '+(d.maxMarks||paperTotal(d))].filter(Boolean).join('   |   '),{al:D.AlignmentType.CENTER,sz:20,after:200}));
+    d.sections.forEach(s=>{
+      k.push(new D.Paragraph({heading:D.HeadingLevel.HEADING_2,spacing:{before:200,after:80},children:[new D.TextRun({text:s.name,bold:true,size:26,font:'Calibri',color:'3B2BD9'})]}));
+      if(s.instructions)k.push(P(s.instructions,{i:true,sz:20,after:100}));
+      const hd=new D.TableRow({tableHeader:true,children:['Q.No.','Question','Answer Key and Marking Scheme','Marks'].map((h,i)=>C([P(h,{b:true,sz:20,c:'FFFFFF'})],W[i],{fill:'3B2BD9'}))});
+      const rows=s.questions.map(q=>new D.TableRow({cantSplit:false,children:[
+        C([P(q.no,{b:true})],W[0]),C([P(q.text,{sz:20})],W[1]),
+        C([...(q.answer?[P(q.answer,{sz:20,after:80})]:[]),...q.scheme.map(x=>P('•  '+x.point+'  ('+x.marks+')',{sz:19,after:30}))],W[2]),
+        C([P(q.marks,{b:true,al:D.AlignmentType.CENTER})],W[3])]}));
+      const tot=s.questions.reduce((a,q)=>a+q.marks,0);
+      rows.push(new D.TableRow({children:[C([P('Total – '+s.name,{b:true,al:D.AlignmentType.RIGHT})],W[0]+W[1]+W[2],{fill:'E9E7FF'}),C([P(tot,{b:true,al:D.AlignmentType.CENTER})],W[3],{fill:'E9E7FF'})].map((c,i)=>i===0?new D.TableCell({columnSpan:3,width:{size:W[0]+W[1]+W[2],type:D.WidthType.DXA},shading:{type:D.ShadingType.CLEAR,fill:'E9E7FF',color:'auto'},margins:{top:60,bottom:60,left:100,right:100},children:[P('Total – '+s.name,{b:true,al:D.AlignmentType.RIGHT})]}):c)}));
+      k.push(new D.Table({width:{size:9360,type:D.WidthType.DXA},columnWidths:W,rows:[hd,...rows]}));
+    });
+    k.push(P('Grand Total: '+paperTotal(d)+' marks',{b:true,sz:24,al:D.AlignmentType.RIGHT,after:400}));
+    k.push(P('Signature of Paper Setter: ____________________        Signature of HoD / Exam Cell: ____________________',{sz:20}));
+    return{properties:{page:{size:{width:11906,height:16838},margin:{top:1000,bottom:1000,left:1273,right:1273}}},children:k};
+  });
+  return new D.Document({creator:'Scheme of Evaluation Studio',sections:secs});
+}
+async function save(list,name){
+  const dl=await (window.claude?claude.use('downloads'):Promise.resolve(null)).catch(()=>null);
+  try{const blob=await docx.Packer.toBlob(buildDocx(list));
+    if(dl)await dl.save({filename:name,data:blob});
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+    S.msg=''}
+  catch(e){if(e&&e.code==='declined')return;S.msg='Download failed: '+(e.message||e.code)}
+  render();
+}
+const slug=s=>String(s).replace(/\.[^.]+$/,'').replace(/[^\w]+/g,'_').slice(0,50);
+
+/* ---------- views ---------- */
+function steps(){
+  $('#steps').innerHTML=['Upload papers','Generate scheme','Review & download'].map((t,i)=>`<div class="st ${S.step===i+1?'on':''}"><i>${i+1}</i>${t}</div>`).join('');
+}
+function vUpload(){
+  const n=S.files.length;
+  return `<div class="card">
+  <div class="drop" id="drop"><div class="ic">📄</div><b>Drop question papers here or click to browse</b><small>PDF, DOCX or TXT · upload as many papers as you have, together</small></div>
+  <input id="inp" type="file" multiple accept=".pdf,.docx,.txt" hidden>
+  <div class="files">${S.files.map((f,i)=>`<div class="f"><span>📘</span><div class="n">${esc(f.name)}</div><small>${(f.size/1024).toFixed(0)} KB</small><button class="x" data-rm="${i}" title="Remove">✕</button></div>`).join('')}</div>
+  <details class="card" style="margin:14px 0 0;padding:12px 16px;box-shadow:none"><summary style="cursor:pointer;font-weight:700">🔒 Access code (only if your administrator gave you one)</summary>
+  <input id="code" type="password" autocomplete="off" placeholder="Enter access code" value="${esc(CODE)}" style="width:100%;margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit"></details>
+  <textarea class="g" id="guide" placeholder="Optional guidance for the scheme, e.g. “Give half-mark steps in numericals; keep answers concise; follow university pattern.”">${esc(S.guide)}</textarea>
+  ${S.msg?`<p class="err">${esc(S.msg)}</p>`:''}
+  <div class="bar"><span class="pill ${n>=MIN?'ok':''}">${n} paper${n===1?'':'s'} added</span><span class="sp"></span>
+  <button class="${S.resetArm?'dng':'sec'}" id="reset" ${n||S.guide?'':'disabled'}>${S.resetArm?'Click again to confirm':'Reset'}</button>
+  <button class="pri" id="go" ${n>=MIN?'':'disabled'}>Generate Scheme →</button></div>
+  <p class="note">The scheme is drafted by AI from each paper’s content and standard subject knowledge. Every answer has a 🔎 link to verify on Google, and everything stays editable before you download.</p></div>`;
+}
+const SC={queued:['Queued',''],reading:['Reading file…',''],generating:['Preparing scheme…',''],done:['Done','ok'],failed:['Failed','bad']};
+function vProc(){
+  const d=S.papers.filter(p=>p.status==='done').length;
+  return `<div class="card"><h2 style="margin-top:0">Preparing your schemes</h2><p class="note">${d} of ${S.papers.length} complete. This can take a minute per paper.</p>
+  <div class="files">${S.papers.map((p,i)=>`<div class="f"><span>📘</span><div class="n">${esc(p.name)}${p.err?`<div class="err">${esc(p.err)}</div>`:''}</div>
+  <span class="pill ${SC[p.status][1]}">${['reading','generating'].includes(p.status)?'<span class="spin"></span>':''}${SC[p.status][0]}</span>
+  ${p.status==='failed'?`<button class="sec" data-rt="${i}">Retry</button>`:''}</div>`).join('')}</div>
+  <div class="bar"><button class="sec" id="back">← Back</button><span class="sp"></span>
+  ${d?`<button class="sec" id="skip">View finished →</button>`:''}<button class="dng" id="reset">Reset</button></div></div>`;
+}
+function vRes(){
+  const ok=S.papers.map((p,i)=>[p,i]).filter(([p])=>p.status==='done');
+  if(!ok.length)return vUpload();
+  const [p,pi]=ok.find(([,i])=>i===S.active)||ok[0],d=p.data;
+  return `<div class="card"><div class="bar" style="margin-top:0"><button class="sec" id="back">← Back</button><button class="${S.resetArm?'dng':'sec'}" id="reset">${S.resetArm?'Click again to confirm':'Reset'}</button><span class="sp"></span>
+  <button class="sec" id="dl1">⬇ This paper (.docx)</button><button class="pri" id="dlall">⬇ All ${ok.length} schemes (.docx)</button></div>
+  ${S.msg?`<p class="err">${esc(S.msg)}</p>`:''}</div>
+  <div class="tabs">${ok.map(([x,i])=>`<button class="tab ${i===pi?'on':''}" data-tab="${i}">${esc((x.data.code||slug(x.name)).slice(0,24))}</button>`).join('')}</div>
+  <div class="card"><h2 style="margin:0 0 8px">${esc(d.course||p.name)} ${d.code?`<span class="pill">${esc(d.code)}</span>`:''}</h2>
+  <div class="chips">${[d.university,d.semester,d.duration&&'Duration '+d.duration].filter(Boolean).map(x=>`<span class="pill">${esc(x)}</span>`).join('')}<span class="pill ok">Total <span id="pt-${pi}">${paperTotal(d)}</span> marks</span></div>
+  <p class="note">Click any text or mark to edit. Totals update automatically.</p></div>
+  ${d.sections.map((s,si)=>`<div class="card"><h3 style="margin-top:0">${esc(s.name)}</h3>${s.instructions?`<p class="ins">${esc(s.instructions)}</p>`:''}
+  <div class="tw"><table><tr><th>Q.No</th><th>Question</th><th>Answer key and marking scheme</th><th>Marks</th></tr>
+  ${s.questions.map((q,qi)=>`<tr><td class="no">${esc(q.no)}</td>
+  <td><div contenteditable data-f="text" data-p="${pi}" data-s="${si}" data-q="${qi}">${esc(q.text)}</div><a class="v" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent((d.course||'')+' '+q.text.slice(0,140))}">🔎 verify on Google</a></td>
+  <td><div class="ans" contenteditable data-f="answer" data-p="${pi}" data-s="${si}" data-q="${qi}">${esc(q.answer)}</div>
+  ${q.scheme.map((x,k)=>`<div class="pt"><span contenteditable data-f="point" data-p="${pi}" data-s="${si}" data-q="${qi}" data-k="${k}">${esc(x.point)}</span><input type="number" step="0.5" min="0" value="${x.marks}" data-f="pm" data-p="${pi}" data-s="${si}" data-q="${qi}" data-k="${k}"></div>`).join('')}</td>
+  <td class="mk" id="mk-${pi}-${si}-${qi}">${q.marks}</td></tr>`).join('')}
+  <tr class="tot"><td colspan="3">Total – ${esc(s.name)}</td><td id="st-${pi}-${si}" style="text-align:center">${s.questions.reduce((a,q)=>a+q.marks,0)}</td></tr></table></div></div>`).join('')}`;
+}
+function render(){
+  steps();
+  const app=$('#app');
+  app.innerHTML=S.step===1?vUpload():S.step===2?vProc():vRes();
+  bind();
+}
+function bind(){
+  const on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn};
+  const drop=$('#drop'),inp=$('#inp');
+  if(drop){drop.onclick=()=>inp.click();inp.onchange=()=>addFiles(inp.files);
+    drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+    drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');addFiles(e.dataTransfer.files)}}
+  const k=$('#code');if(k)k.oninput=()=>{CODE=k.value.trim();try{localStorage.setItem('ac',CODE)}catch(e){}};
+  const g=$('#guide');if(g)g.oninput=()=>{S.guide=g.value};
+  document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{S.files.splice(+b.dataset.rm,1);render()});
+  document.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>retry(+b.dataset.rt));
+  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{S.active=+b.dataset.tab;render();scrollTo(0,0)});
+  on('#go',start);on('#back',back);
+  on('#skip',()=>{S.cancel=true;S.step=3;S.active=S.papers.findIndex(p=>p.status==='done');render()});
+  on('#reset',()=>{if(S.resetArm)return reset();S.resetArm=true;render();setTimeout(()=>{if(S.resetArm){S.resetArm=false;render()}},3500)});
+  on('#dlall',()=>save(S.papers.filter(p=>p.status==='done'),'Scheme_of_Evaluation_All_Papers.docx'));
+  on('#dl1',()=>{const p=S.papers[S.active];save([p],'Scheme_'+slug(p.data.code||p.name)+'.docx')});
+}
+document.addEventListener('input',e=>{
+  const t=e.target,f=t.dataset&&t.dataset.f;if(!f)return;
+  const d=S.papers[+t.dataset.p].data,s=d.sections[+t.dataset.s],q=s.questions[+t.dataset.q];
+  if(f==='text')q.text=t.textContent;
+  else if(f==='answer')q.answer=t.textContent;
+  else if(f==='point')q.scheme[+t.dataset.k].point=t.textContent;
+  else if(f==='pm'){
+    q.scheme[+t.dataset.k].marks=num(t.value);q.marks=q.scheme.reduce((a,x)=>a+x.marks,0);
+    const pi=+t.dataset.p,si=+t.dataset.s;
+    $('#mk-'+pi+'-'+si+'-'+t.dataset.q).textContent=q.marks;
+    $('#st-'+pi+'-'+si).textContent=s.questions.reduce((a,x)=>a+x.marks,0);
+    $('#pt-'+pi).textContent=paperTotal(d);
+  }
+});
+render();
+</script>
+</body>
+</html>
